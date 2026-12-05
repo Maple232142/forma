@@ -1,0 +1,150 @@
+# Dual-gantry automation cell — Z-up, metres, front faces -Y
+CX = 0.72
+CY = 0.45
+ZC0 = 0.10
+ZC1 = 0.76
+ZF0 = 0.78
+ZF1 = 1.70
+FX = 0.70
+FY = 0.43
+P = 0.04
+
+# ================= lower cabinet =================
+cabinet = box(2*CX, 2*CY, ZC1-ZC0) | align_z0(ZC0) | bevel(vertical, 0.01)
+  | cut(box(0.006, 0.01, 0.64), at=[(-0.25, -CY, 0.43)])
+  | cut(box(0.26, 0.03, 0.011), at=[(-0.485, -CY, 0.69 - i*0.06) for i in range(9)])
+  | cut(box(0.20, 0.03, 0.011), at=[(0.035, -CY, 0.69 - i*0.06) for i in range(9)])
+  | cut(box(0.20, 0.03, 0.011), at=[(0.405, -CY, 0.69 - i*0.06) for i in range(9)])
+  | mat("cabinet_gray", color=(0.47,0.49,0.52), metallic=0.3, roughness=0.45)
+cabinet_vent_shadow = box(1.36, 0.01, 0.62) | move(0, -CY+0.012, 0.44) | mat("cabinet_inside", color=(0.05,0.05,0.06))
+cabinet_top_band = box(2*CX+0.01, 2*CY+0.01, 0.02) | align_z0(ZC1) | bevel(vertical, 0.01) | mat("band_gray", color=(0.62,0.63,0.65), metallic=0.4, roughness=0.4)
+cabinet_holes = cyl(0.005, 0.006, axis=y, at=[(-0.70, -CY-0.001, 0.67), (-0.70, -CY-0.001, 0.22), (-0.27, -CY-0.001, 0.67), (-0.27, -CY-0.001, 0.22), (-0.23, -CY-0.001, 0.67), (-0.23, -CY-0.001, 0.22), (0.70, -CY-0.001, 0.67), (0.70, -CY-0.001, 0.22)]) | mat("hole_black", color=(0.03,0.03,0.03))
+cabinet_screws = cyl(0.006, 0.004, axis=y, at=[(-0.29, -CY-0.002, 0.70), (-0.29, -CY-0.002, 0.26), (-0.21, -CY-0.002, 0.70), (-0.21, -CY-0.002, 0.26), (0.66, -CY-0.002, 0.70), (0.66, -CY-0.002, 0.26)]) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+cabinet_locks = cyl(0.009, 0.006, axis=y, at=[(-0.29, -CY-0.003, 0.30), (-0.21, -CY-0.003, 0.30)]) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+base_frame = box(2*CX-0.04, 2*CY-0.04, 0.04) | align_z0(0.075) | mat("frame_dark", color=(0.30,0.31,0.33), metallic=0.4, roughness=0.5)
+
+# ================= feet & casters =================
+_foot = cyl(0.045, 0.02, segs=40) | bevel(top_rim, 0.006) | align_z0(0.0) | add(cyl(0.012, 0.07, segs=20) | align_z0(0.02)) | add(cyl(0.022, 0.015, segs=6) | align_z0(0.06)) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+feet = inst(_foot, at=[(-0.62,-0.37,0), (0.62,-0.37,0), (-0.62,0.37,0), (0.62,0.37,0)], name="foot")
+_caster_fork = box(0.05, 0.05, 0.012) | align_z0(0.063) | add(box(0.006, 0.04, 0.05, at=[(-0.022, 0, 0.045), (0.022, 0, 0.045)])) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+caster_forks = inst(_caster_fork, at=[(-0.45,-0.36,0.012), (0.45,-0.36,0.012), (-0.45,0.36,0.012), (0.45,0.36,0.012)], name="fork")
+_wheel = cyl(0.03, 0.025, segs=32, axis=x) | bevel(all, 0.004) | move(0, 0, 0.03) | mat("caster_white", color=(0.92,0.92,0.90), roughness=0.6)
+caster_wheels = inst(_wheel, at=[(-0.45,-0.36,0.013), (0.45,-0.36,0.013), (-0.45,0.36,0.013), (0.45,0.36,0.013)], name="wheel")
+
+# ================= aluminium extrusion frame =================
+_post = box(P, P, ZF1-ZF0) | align_z0(ZF0) | cut(box(0.008, 0.05, ZF1-ZF0+0.01) | move(-P/2, 0, (ZF0+ZF1)/2)) | cut(box(0.008, 0.05, ZF1-ZF0+0.01) | move(P/2, 0, (ZF0+ZF1)/2)) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+posts = inst(_post, at=[(-FX,-FY,0), (FX,-FY,0), (-FX,FY,0), (FX,FY,0), (0,FY,0)], name="post")
+_rail_x = box(2*FX, P, P) | cut(box(2*FX+0.01, 0.05, 0.008) | move(0, 0, P/2)) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+rails_x = inst(_rail_x, at=[(0,-FY,ZF1-P/2), (0,FY,ZF1-P/2), (0,-FY,ZF0+P/2), (0,FY,ZF0+P/2)], name="railx")
+_rail_y = box(P, 2*FY-P, P) | cut(box(0.05, 2*FY, 0.008) | move(0, 0, P/2)) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+rails_y = inst(_rail_y, at=[(-FX,0,ZF1-P/2), (FX,0,ZF1-P/2), (-FX,0,ZF0+P/2), (FX,0,ZF0+P/2), (0,0,ZF1-P/2)], name="raily")
+corner_caps = box(0.045, 0.045, 0.006, at=[(-FX,-FY,ZF1+0.003), (FX,-FY,ZF1+0.003), (-FX,FY,ZF1+0.003), (FX,FY,ZF1+0.003)]) | mat("cap_black", color=(0.05,0.05,0.05))
+
+# front double doors (own 30 mm frames)
+_door_frame = box(0.68, 0.03, 0.86) | cut(box(0.62, 0.05, 0.80)) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+front_doors = inst(_door_frame, at=[(-0.35, -FY-0.035, 1.24), (0.35, -FY-0.035, 1.24)], name="door")
+door_handles = box(0.015, 0.025, 0.12, at=[(-0.04, -FY-0.06, 1.25), (0.04, -FY-0.06, 1.25)]) | bevel(all, 0.004) | mat("handle_gray", color=(0.60,0.62,0.64), metallic=0.7, roughness=0.3)
+door_hinges = box(0.03, 0.02, 0.06, at=[(-0.69, -FY-0.055, 1.55), (-0.69, -FY-0.055, 0.93), (0.69, -FY-0.055, 1.55), (0.69, -FY-0.055, 0.93)]) | mat("cap_black", color=(0.05,0.05,0.05))
+
+# acrylic panels
+acrylic_front = box(0.63, 0.006, 0.81, at=[(-0.35, -FY-0.035, 1.24), (0.35, -FY-0.035, 1.24)]) | mat("acrylic", color=(0.85,0.92,0.96,0.12), alpha=0.12, transmission=0.85, ior=1.49, roughness=0.05, double_sided=true)
+acrylic_sides = box(0.006, 2*FY-P, ZF1-ZF0-2*P, at=[(-FX-0.01, 0, (ZF0+ZF1)/2), (FX+0.01, 0, (ZF0+ZF1)/2)]) | mat("acrylic", color=(0.85,0.92,0.96,0.12), alpha=0.12, transmission=0.85, ior=1.49, roughness=0.05, double_sided=true)
+acrylic_back = box(2*FX-P, 0.006, ZF1-ZF0-2*P) | move(0, FY+0.01, (ZF0+ZF1)/2) | mat("acrylic", color=(0.85,0.92,0.96,0.12), alpha=0.12, transmission=0.85, ior=1.49, roughness=0.05, double_sided=true)
+top_panel = box(2*FX+0.04, 2*FY+0.04, 0.008) | align_z0(ZF1+0.006) | mat("smoked_top", color=(0.20,0.22,0.25,0.3), alpha=0.3, transmission=0.6, double_sided=true, roughness=0.2)
+
+# ================= interior base & conveyor =================
+base_plate = box(2*FX-P, 2*FY-P, 0.015) | align_z0(ZF0) | mat("base_plate", color=(0.70,0.72,0.74), metallic=0.6, roughness=0.35)
+conv_rails = box(1.30, 0.015, 0.05, at=[(0, -0.36, 0.82), (0, -0.28, 0.82)]) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+conv_belt = box(1.28, 0.065, 0.006) | move(0, -0.32, 0.842) | mat("belt_green", color=(0.12,0.28,0.18), roughness=0.8)
+conv_rollers = cyl(0.012, 0.065, segs=20, axis=y, at=[(-0.64, -0.32, 0.832), (0.64, -0.32, 0.832)]) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+conv_end_block = box(0.08, 0.10, 0.07) | move(0.60, -0.32, 0.88) | bevel(vertical, 0.006) | mat("block_gray", color=(0.66,0.68,0.70), metallic=0.4, roughness=0.4)
+conv_sensor = box(0.02, 0.02, 0.03, at=[(0.55, -0.37, 0.87), (-0.60, -0.37, 0.87)]) | mat("sensor_blue", color=(0.15,0.35,0.75), roughness=0.4)
+conv_motor = cyl(0.03, 0.10, segs=24, axis=y) | move(0.64, -0.22, 0.83) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+conv_guide_plate = box(0.30, 0.10, 0.006) | move(-0.45, -0.32, 0.90) | mat("guide_plate", color=(0.80,0.81,0.83), metallic=0.6, roughness=0.3)
+conv_fixture = box(0.05, 0.03, 0.025, at=[(-0.52, -0.32, 0.915), (-0.42, -0.32, 0.915)]) | mat("fixture_black", color=(0.10,0.10,0.11))
+
+# front drag chain (upper run, loop, lower run)
+_link = box(0.022, 0.04, 0.022) | mat("chain_black", color=(0.05,0.05,0.06), roughness=0.7)
+chain_front_0 = inst(_link, at=[(-0.55 + i*0.026, -0.395, 0.82) for i in range(30)], name="chain_front0")
+chain_front_1 = inst(_link, at=[(-0.55 - 0.045*sin(pi*i/6), -0.395, 0.865 - 0.045*cos(pi*i/6)) for i in range(7)], name="chain_front1")
+chain_front_2 = inst(_link, at=[(-0.55 + i*0.026, -0.395, 0.91) for i in range(8)], name="chain_front2")
+
+# ================= rear X axis (gantry) =================
+x_axis_body = box(1.24, 0.10, 0.08) | move(0, 0.30, 1.42) | bevel(vertical, 0.006) | mat("module_gray", color=(0.74,0.76,0.78), metallic=0.5, roughness=0.35)
+x_axis_rail = box(1.20, 0.025, 0.012) | move(0, 0.30, 1.466) | mat("rail_black", color=(0.08,0.08,0.09), metallic=0.5, roughness=0.3)
+x_axis_supports = box(0.06, 0.06, 0.60, at=[(-0.55, 0.32, 1.08), (0.55, 0.32, 1.08)]) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+x_axis_motors = box(0.07, 0.07, 0.10, at=[(-0.66, 0.30, 1.42)]) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+
+# ================= two Y gantry beams =================
+_beam = box(0.22, 0.66, 0.02) | bevel(vertical, 0.03) | mat("beam_plate", color=(0.82,0.83,0.85), metallic=0.4, roughness=0.35)
+beams = inst(_beam, at=[(-0.27, 0.0, 1.49), (0.24, 0.0, 1.49)], name="beam")
+_beam_rail = box(0.035, 0.60, 0.03) | mat("rail_black", color=(0.08,0.08,0.09), metallic=0.5, roughness=0.3)
+beam_rails = inst(_beam_rail, at=[(-0.33, 0.0, 1.515), (0.18, 0.0, 1.515)], name="brail")
+_beam_carriage = box(0.06, 0.08, 0.025) | mat("alu_block", color=(0.80,0.70,0.55), metallic=0.6, roughness=0.3)
+beam_carriages = inst(_beam_carriage, at=[(-0.33, -0.12, 1.54), (0.18, -0.05, 1.54)], name="bcarr")
+beam_feet = box(0.24, 0.10, 0.06, at=[(-0.27, 0.30, 1.47), (0.24, 0.30, 1.47)]) | mat("module_gray", color=(0.74,0.76,0.78), metallic=0.5, roughness=0.35)
+# top drag chains on beams
+chain_beams_0 = inst(_link | rot(0,0,90), at=[(-0.23, -0.28 + i*0.026, 1.515) for i in range(20)], name="chain_beams0")
+chain_beams_1 = inst(_link | rot(0,0,90), at=[(-0.23, -0.28 - 0.05*sin(pi*i/7), 1.565 - 0.05*cos(pi*i/7)) for i in range(8)], name="chain_beams1")
+chain_beams_2 = inst(_link | rot(0,0,90), at=[(-0.23, -0.28 + i*0.026, 1.615) for i in range(12)], name="chain_beams2")
+chain_beams_3 = inst(_link | rot(0,0,90), at=[(0.28, -0.25 + i*0.026, 1.515) for i in range(18)], name="chain_beams3")
+chain_beams_4 = inst(_link | rot(0,0,90), at=[(0.28, -0.25 - 0.05*sin(pi*i/7), 1.565 - 0.05*cos(pi*i/7)) for i in range(8)], name="chain_beams4")
+chain_beams_5 = inst(_link | rot(0,0,90), at=[(0.28, -0.25 + i*0.026, 1.615) for i in range(14)], name="chain_beams5")
+chain_trays = box(0.05, 0.50, 0.004, at=[(-0.23, -0.03, 1.502), (0.28, 0.0, 1.502)]) | mat("tray_steel", color=(0.70,0.72,0.74), metallic=0.8, roughness=0.3)
+
+# Z axis carriages + yellow servo motors under the beams
+_z_block = box(0.12, 0.09, 0.12) | bevel(vertical, 0.006) | mat("module_gray", color=(0.74,0.76,0.78), metallic=0.5, roughness=0.35)
+z_blocks = inst(_z_block, at=[(-0.30, -0.22, 1.42), (0.22, -0.20, 1.42)], name="zblk")
+_coupler = cyl(0.03, 0.04, segs=32) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+couplers = inst(_coupler, at=[(-0.30, -0.24, 1.34), (0.22, -0.22, 1.34)], name="coup")
+_servo_body = box(0.075, 0.075, 0.10) | bevel(vertical, 0.008) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+servo_bodies = inst(_servo_body, at=[(-0.30, -0.24, 1.27), (0.22, -0.22, 1.27)], name="servo")
+_servo_cap = box(0.08, 0.08, 0.05) | bevel(vertical, 0.01) | mat("servo_yellow", color=(0.98,0.78,0.05), roughness=0.4)
+servo_caps = inst(_servo_cap, at=[(-0.30, -0.24, 1.195), (0.22, -0.22, 1.195)], name="scap")
+_servo_label = box(0.05, 0.004, 0.02) | mat("label_black", color=(0.10,0.10,0.10))
+servo_labels = inst(_servo_label, at=[(-0.30, -0.282, 1.20), (0.22, -0.262, 1.20)], name="slabel")
+_servo_conn = box(0.03, 0.02, 0.04) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+servo_conns = inst(_servo_conn, at=[(-0.25, -0.24, 1.29), (0.27, -0.22, 1.29)], name="sconn")
+servo_cables = tube([(-0.235, -0.24, 1.29), (-0.20, -0.26, 1.25), (-0.17, -0.30, 1.32), (-0.12, -0.30, 1.48)], r=0.006) | mat("cable_black", color=(0.04,0.04,0.04), roughness=0.7)
+servo_cable_r = tube([(0.285, -0.22, 1.29), (0.31, -0.25, 1.24), (0.34, -0.28, 1.32), (0.36, -0.20, 1.48)], r=0.006) | mat("cable_black", color=(0.04,0.04,0.04), roughness=0.7)
+
+# ================= process modules =================
+left_unit_low = box(0.36, 0.32, 0.14) | align_z0(0.80) | move(-0.30, 0.02, 0)
+  | cut(box(0.006, 0.02, 0.10), at=[(-0.46 + i*0.02, -0.14, 0.87) for i in range(16)])
+  | mat("unit_gray", color=(0.70,0.71,0.73), metallic=0.3, roughness=0.45)
+left_unit_high = box(0.34, 0.30, 0.12) | align_z0(0.94) | move(-0.30, 0.03, 0) | bevel(vertical, 0.006)
+  | cut(box(0.02, 0.02, 0.006), at=[(-0.20, -0.12, 1.00 + i*0.02) for i in range(4)])
+  | mat("unit_gray2", color=(0.76,0.77,0.79), metallic=0.3, roughness=0.4)
+left_unit_seam = box(0.36, 0.005, 0.004) | move(-0.30, -0.141, 0.94) | mat("seam_dark", color=(0.3,0.3,0.32))
+cream_blocks = box(0.04, 0.06, 0.06, at=[(-0.08, -0.10, 0.98), (-0.08, -0.10, 0.90)]) | mat("peek_cream", color=(0.88,0.78,0.62), roughness=0.6)
+left_fixture_plate = box(0.24, 0.18, 0.006) | move(-0.52, -0.12, 0.93) | mat("guide_plate", color=(0.80,0.81,0.83), metallic=0.6, roughness=0.3)
+left_fixture_blocks = box(0.05, 0.05, 0.03, at=[(-0.58, -0.12, 0.948), (-0.48, -0.12, 0.948)]) | mat("fixture_black", color=(0.10,0.10,0.11))
+left_fixture_posts = box(0.02, 0.02, 0.13, at=[(-0.62, -0.18, 0.865), (-0.42, -0.18, 0.865), (-0.62, -0.06, 0.865), (-0.42, -0.06, 0.865)]) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+
+right_unit = box(0.26, 0.30, 0.26) | align_z0(0.80) | move(0.14, 0.08, 0) | bevel(vertical, 0.006)
+  | cut(box(0.20, 0.02, 0.004), at=[(0.14, -0.07, 0.86 + i*0.03) for i in range(5)])
+  | mat("unit_gray", color=(0.70,0.71,0.73), metallic=0.3, roughness=0.45)
+right_unit_top = box(0.20, 0.22, 0.06) | align_z0(1.06) | move(0.14, 0.10, 0) | mat("unit_gray2", color=(0.76,0.77,0.79), metallic=0.3, roughness=0.4)
+red_device = box(0.10, 0.18, 0.20) | align_z0(0.88) | move(0.46, -0.12, 0) | bevel(vertical, 0.02) | mat("device_red", color=(0.80,0.22,0.20), roughness=0.4)
+red_device_face = box(0.085, 0.006, 0.16) | move(0.46, -0.213, 0.98) | mat("device_black", color=(0.10,0.10,0.11), roughness=0.3)
+red_device_screen = box(0.05, 0.004, 0.04) | move(0.46, -0.217, 1.02) | mat("screen_blue", color=(0.20,0.40,0.70), emissive=(0.1,0.3,0.6))
+red_device_buttons = cyl(0.006, 0.006, axis=y, at=[(0.44, -0.218, 0.96), (0.46, -0.218, 0.96), (0.48, -0.218, 0.96)]) | mat("btn_gray", color=(0.55,0.55,0.57))
+right_column = box(0.05, 0.05, 0.22) | align_z0(0.80) | move(0.40, -0.25, 0) | mat("alu_extrusion", color=(0.78,0.80,0.82), metallic=0.85, roughness=0.3)
+tray_fixture = box(0.14, 0.10, 0.025) | move(0.36, -0.28, 1.03) | mat("fixture_black", color=(0.10,0.10,0.11))
+tray_pockets = box(0.025, 0.025, 0.006, at=[(0.31 + i*0.033, -0.27, 1.045) for i in range(4)]) | mat("pocket_gray", color=(0.45,0.46,0.48))
+gripper_block = box(0.06, 0.04, 0.05) | move(0.30, -0.28, 0.97) | mat("block_gray", color=(0.66,0.68,0.70), metallic=0.4, roughness=0.4)
+cylinder_pneu = cyl(0.012, 0.12, segs=20, axis=x, at=[(0.22, -0.28, 0.90), (0.22, -0.24, 0.90)]) | mat("steel", color=(0.75,0.76,0.78), metallic=0.9, roughness=0.25)
+
+# rear-left vertical Z module + top sensors
+rear_z_module = box(0.08, 0.06, 0.26) | align_z0(1.40) | move(-0.48, 0.25, 0) | mat("module_gray", color=(0.74,0.76,0.78), metallic=0.5, roughness=0.35)
+rear_z_motor = box(0.06, 0.06, 0.08) | align_z0(1.58) | move(-0.48, 0.18, 0) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+top_sensor_left = box(0.10, 0.04, 0.05) | move(-0.55, -0.36, 1.62) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+top_sensor_right = box(0.05, 0.04, 0.05) | move(0.12, -0.36, 1.63) | mat("servo_yellow", color=(0.98,0.78,0.05), roughness=0.4)
+top_sensor_right_body = box(0.05, 0.05, 0.06) | move(0.18, -0.36, 1.63) | mat("motor_black", color=(0.08,0.08,0.09), roughness=0.5)
+light_bar = box(0.40, 0.03, 0.02) | move(-0.30, -0.37, 1.665) | mat("light_white", color=(0.95,0.95,0.95), emissive=(0.6,0.6,0.6))
+
+# main cable bundle down the front-centre
+main_cable = tube([(-0.03, -0.34, 1.66), (-0.04, -0.37, 1.45), (-0.03, -0.37, 1.10), (-0.02, -0.38, 0.88), (0.03, -0.38, 0.84)], r=0.012) | mat("cable_black", color=(0.04,0.04,0.04), roughness=0.7)
+side_cable = tube([(-0.66, -0.40, 1.66), (-0.67, -0.40, 1.30), (-0.66, -0.40, 0.84)], r=0.008) | mat("cable_black", color=(0.04,0.04,0.04), roughness=0.7)
+signal_wires = tube([(0.05, -0.10, 1.06), (0.08, -0.16, 0.98), (0.12, -0.20, 0.92), (0.30, -0.22, 0.92)], r=0.003) | mat("wire_white", color=(0.92,0.92,0.92))
+signal_wires_b = tube([(0.05, -0.05, 1.06), (0.09, -0.12, 0.96), (0.16, -0.18, 0.88), (0.36, -0.20, 0.88)], r=0.003) | mat("wire_white", color=(0.92,0.92,0.92))
