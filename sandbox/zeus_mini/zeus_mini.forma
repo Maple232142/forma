@@ -1,0 +1,158 @@
+# ZEUS-MINI inline machine — Z-up, metres, front faces -Y
+W = 0.70
+D = 0.80
+X0 = -0.35
+X1 = 0.35
+YF = -0.40
+YB = 0.40
+ZL0 = 0.12
+ZL1 = 0.88
+ZU0 = 0.895
+ZU1 = 1.62
+
+
+# ---------------- lower cabinet ----------------
+lower_cabinet = box(W, D, ZL1-ZL0) | align_z0(ZL0) | bevel(vertical, 0.012, segs=2)
+  | cut(box(0.60, 0.006, 0.004), at=[(0, YF, 0.825), (0, YF, 0.175)])
+  | cut(box(0.004, 0.006, 0.654), at=[(-0.30, YF, 0.50), (0.30, YF, 0.50)])
+  | mat("enamel_white", color=(0.92,0.92,0.90), roughness=0.45)
+lower_latch = box(0.032, 0.02, 0.075, at=[(-0.205, YF-0.008, 0.52), (0.205, YF-0.008, 0.52)]) | bevel(all, 0.006) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+lower_latch_key = (cyl(0.007, 0.006, axis=y, at=[(-0.205, YF-0.019, 0.535), (0.205, YF-0.019, 0.535)])) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+hmi_bezel = (box(0.11, 0.02, 0.10) | bevel(all, 0.004) | move(0, YF-0.008, 0.50)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+hmi_screen = box(0.075, 0.004, 0.045) | move(-0.008, YF-0.019, 0.512) | mat("lcd", color=(0.15,0.35,0.30), emissive=(0.25,0.75,0.55), roughness=0.1)
+hmi_text = box(0.03, 0.004, 0.008) | move(-0.02, YF-0.021, 0.525) | mat("lcd_text", color=(0.95,0.85,0.2), emissive=(1.0,0.8,0.2))
+hmi_buttons = cyl(0.006, 0.008, axis=y, at=[(0.04, YF-0.021, 0.525), (0.04, YF-0.021, 0.505), (-0.025, YF-0.021, 0.468), (0.005, YF-0.021, 0.468)]) | mat("btn_gray", color=(0.5,0.5,0.52))
+lower_screws = (cyl(0.005, 0.004, axis=y, at=[(-0.33, YF-0.002, 0.15), (0.33, YF-0.002, 0.15), (-0.33, YF-0.002, 0.85), (0.33, YF-0.002, 0.85), (-0.33,YF-0.002,0.50), (0.33,YF-0.002,0.50)])) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+brand_text = text3d("ZEUS-MINI", height=0.032, depth=0.003) | rot(90,0,0) | move(0.20, YF-0.001, 0.79) | mat("brand_blue", color=(0.18,0.25,0.55))
+sticker_logo = box(0.075, 0.003, 0.05) | move(-0.235, YF-0.0015, 0.81) | mat("sticker_white", color=(0.98,0.98,0.98))
+sticker_logo_mark = box(0.05, 0.003, 0.018) | move(-0.24, YF-0.003, 0.82) | mat("sticker_orange", color=(0.95,0.55,0.10))
+sticker_logo_red = box(0.06, 0.003, 0.008) | move(-0.235, YF-0.003, 0.797) | mat("sticker_red", color=(0.85,0.12,0.10))
+
+# ---------------- base & feet ----------------
+base_plinth = box(W-0.04, D-0.04, 0.03) | align_z0(0.095) | mat("plinth", color=(0.75,0.75,0.74), roughness=0.5)
+_foot_disk = cyl(0.045, 0.018, segs=40) | align_z0(0.0) | bevel(top_rim, 0.006)
+_foot_rod = cyl(0.011, 0.085, segs=20) | align_z0(0.015)
+_foot_nut = cyl(0.020, 0.014, segs=6) | align_z0(0.08)
+_foot = _foot_disk | add(_foot_rod) | add(_foot_nut)
+feet = inst(_foot | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25), at=[(-0.29,-0.33,0), (0.29,-0.33,0), (-0.29,0.33,0), (0.29,0.33,0)], name="foot")
+
+# ---------------- seam band between modules ----------------
+seam_band = box(W+0.004, D+0.004, 0.015) | align_z0(ZL1) | bevel(vertical, 0.012) | mat("seam_gray", color=(0.70,0.70,0.70), roughness=0.4)
+
+# ---------------- upper housing (side profile extruded across width) ----------------
+upper_housing = extrude2d([(YF, ZU0), (YB, ZU0), (YB, ZU1), (-0.22, ZU1), (YF, 1.42)], X0, X1) | rot(90,0,90)
+  | cut(box(0.006, 0.004, 0.36), at=[(-0.135, YF, 1.235), (0.325, YF, 1.235)])
+  | cut(box(0.46, 0.004, 0.004), at=[(0.095, YF, 1.415), (0.095, YF, 1.055)])
+  | cut(box(0.40, 0.03, 0.29) | move(0.095, YF, 1.245))
+  | mat("enamel_white", color=(0.92,0.92,0.90), roughness=0.45)
+window_frame = box(0.42, 0.02, 0.31) | cut(box(0.37, 0.05, 0.26)) | move(0.095, YF-0.004, 1.245) | bevel(all, 0.003) | mat("frame_white", color=(0.88,0.88,0.86), roughness=0.4)
+window_glass = box(0.38, 0.006, 0.27) | move(0.095, YF+0.006, 1.245) | mat("smoked_glass", color=(0.08,0.10,0.12,0.6), alpha=0.6, transmission=0.4, roughness=0.05, double_sided=true)
+# visible machine interior through window
+interior_back = box(0.38, 0.01, 0.27) | move(0.095, YF+0.20, 1.245) | mat("interior_dark", color=(0.10,0.11,0.12))
+interior_gantry = (box(0.36, 0.04, 0.03) | move(0.095, YF+0.12, 1.33)) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+interior_head = box(0.05, 0.05, 0.09) | move(0.13, YF+0.11, 1.27) | mat("head_blue", color=(0.25,0.35,0.55), metallic=0.4)
+interior_nozzle = cyl(0.008, 0.04) | move(0.13, YF+0.11, 1.21) | mat("brass", color=(0.8,0.65,0.3), metallic=0.9, roughness=0.3)
+interior_board = box(0.30, 0.15, 0.006) | move(0.095, YF+0.12, 1.135) | mat("pcb_green", color=(0.15,0.55,0.25), roughness=0.4)
+interior_rail = (box(0.36, 0.015, 0.02, at=[(0.095, YF+0.04, 1.13), (0.095, YF+0.20, 1.13)])) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+
+door_handle = (box(0.18, 0.025, 0.022) | bevel(all, 0.009, segs=2) | move(0.095, YF-0.022, 1.075)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+door_handle_posts = (box(0.016, 0.02, 0.016, at=[(0.02, YF-0.01, 1.075), (0.17, YF-0.01, 1.075)])) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+hinge_strip = (box(0.008, 0.012, 0.30) | move(0.33, YF-0.004, 1.245)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+
+# side door lock module on upper-left front
+lock_box = (box(0.06, 0.03, 0.12) | bevel(vertical, 0.006) | move(-0.255, YF-0.012, 1.30)) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+lock_slot = (box(0.035, 0.006, 0.05) | move(-0.255, YF-0.03, 1.31)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+lock_cyl = (cyl(0.010, 0.012, axis=y) | move(-0.255, YF-0.03, 1.255)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+lever_handle = (tube([(-0.255, YF-0.03, 1.215), (-0.24, YF-0.05, 1.20), (-0.20, YF-0.05, 1.175)], r=0.006)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+lever_hub = (box(0.03, 0.02, 0.025) | move(-0.255, YF-0.018, 1.215)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+warn_label = box(0.035, 0.003, 0.07) | move(-0.205, YF-0.0015, 1.33) | mat("label_white", color=(0.98,0.98,0.98))
+warn_label_red = cyl(0.009, 0.004, axis=y, at=[(-0.205, YF-0.003, 1.35)]) | mat("label_red", color=(0.85,0.10,0.10))
+warn_label_text = box(0.026, 0.004, 0.022) | move(-0.205, YF-0.003, 1.315) | mat("label_ink", color=(0.2,0.2,0.2))
+
+# top slanted monitor face  (slant from y=-0.40,z=1.42 to y=-0.22,z=1.62)
+monitor_bezel = box(0.46, 0.012, 0.20) | bevel(all, 0.004) | rot(-42,0,0) | move(0.085, -0.312, 1.518) | mat("bezel", color=(0.15,0.15,0.16))
+monitor_screen = box(0.42, 0.006, 0.165) | rot(-42,0,0) | move(0.085, -0.317, 1.522) | mat("screen", color=(0.03,0.04,0.06), metallic=0.2, roughness=0.08)
+header_text = text3d("DYNAMIC INLINE MACHINE", height=0.014, depth=0.002) | rot(90,0,0) | rot(-42,0,0) | move(0.085, -0.248, 1.595) | mat("brand_blue2", color=(0.20,0.28,0.55))
+
+# orange control panel
+ctrl_panel = box(0.42, 0.012, 0.085) | bevel(all, 0.004) | move(0.075, YF-0.005, 0.965) | mat("panel_orange", color=(0.95,0.52,0.08), roughness=0.4)
+ctrl_frame = box(0.44, 0.008, 0.10) | move(0.075, YF-0.001, 0.965) | mat("panel_white", color=(0.96,0.96,0.96))
+estop_base = cyl(0.022, 0.012, axis=y) | move(-0.10, YF-0.016, 0.965) | mat("estop_yellow", color=(0.95,0.80,0.10))
+estop_head = cyl(0.016, 0.018, axis=y) | move(-0.10, YF-0.030, 0.965) | bevel(all, 0.004) | mat("estop_red", color=(0.85,0.08,0.06), roughness=0.35)
+power_led = cyl(0.006, 0.01, axis=y, at=[(-0.135, YF-0.016, 0.99)]) | mat("led_green", color=(0.2,0.9,0.3), emissive=(0.2,1.0,0.3))
+main_knob_base = (cyl(0.024, 0.01, segs=40, axis=y) | move(-0.03, YF-0.015, 0.965)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+main_knob = (cyl(0.017, 0.03, segs=24, axis=y) | move(-0.03, YF-0.032, 0.965) | bevel(all, 0.004)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+main_knob_mark = box(0.004, 0.004, 0.02) | move(-0.03, YF-0.048, 0.972) | mat("mark_white", color=(1,1,1))
+buttons_blue = cyl(0.009, 0.012, segs=24, axis=y, at=[(0.03 + i*0.042, YF-0.017, 0.965) for i in range(5)]) | mat("button_blue", color=(0.15,0.45,0.85), emissive=(0.05,0.2,0.5), roughness=0.3)
+buttons_ring = inst(pipe(0.012, 0.009, 0.006) | rot(90,0,0) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25), at=[(0.03 + i*0.042, YF-0.013, 0.965) for i in range(5)], name="ring")
+small_label_strip = box(0.20, 0.003, 0.010) | move(0.115, YF-0.012, 0.995) | mat("label_white2", color=(0.97,0.97,0.97))
+
+# right side knobs (black wheels)
+side_knobs = (cyl(0.028, 0.02, segs=36, axis=x, at=[(X1+0.01, -0.36, 1.32), (X1+0.01, -0.36, 1.16)])) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+side_knob_grips = (cyl(0.012, 0.035, segs=20, axis=x, at=[(X1+0.035, -0.36, 1.32), (X1+0.035, -0.36, 1.16)]) ) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+side_knob_stem = (cyl(0.006, 0.05, axis=x, at=[(X1+0.02, -0.36, 1.24)])) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+
+# signal tower on top
+tower_base = (cyl(0.022, 0.015) | align_z0(ZU1) | move(-0.05, -0.12, 0)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+tower_pole = (cyl(0.010, 0.08) | align_z0(ZU1+0.015) | move(-0.05, -0.12, 0)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+tower_green = cyl(0.022, 0.035, segs=32) | align_z0(ZU1+0.095) | move(-0.05,-0.12,0) | mat("lamp_green", color=(0.2,0.8,0.3,0.85), emissive=(0.1,0.8,0.2), alpha=0.85)
+tower_amber = cyl(0.022, 0.035, segs=32) | align_z0(ZU1+0.130) | move(-0.05,-0.12,0) | mat("lamp_amber", color=(1.0,0.55,0.1,0.85), emissive=(1.0,0.5,0.0), alpha=0.85)
+tower_red = cyl(0.022, 0.035, segs=32) | align_z0(ZU1+0.165) | move(-0.05,-0.12,0) | mat("lamp_red", color=(0.95,0.15,0.1,0.85), emissive=(1.0,0.1,0.05), alpha=0.85)
+tower_cap = (cyl(0.022, 0.012, segs=32) | align_z0(ZU1+0.200) | move(-0.05,-0.12,0) | bevel(top_rim, 0.005)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+tower_rings = inst(cyl(0.023, 0.003, segs=32) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25), at=[(-0.05,-0.12,ZU1+0.0935), (-0.05,-0.12,ZU1+0.1285), (-0.05,-0.12,ZU1+0.1635), (-0.05,-0.12,ZU1+0.1985)], name="tring")
+top_vents = (box(0.16, 0.006, 0.003, at=[(0.12, 0.05 + i*0.03, ZU1+0.0015) for i in range(8)])) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+
+# ---------------- left side: hood box ----------------
+hood_box = extrude2d([(-0.22, 1.24), (0.32, 1.24), (0.32, 1.60), (-0.15, 1.60), (-0.22, 1.53)], -0.76, X0) | rot(90,0,90)
+  | cut(box(0.006, 0.40, 0.004) | move(-0.76, 0.05, 1.42))
+  | mat("enamel_white", color=(0.92,0.92,0.90), roughness=0.45)
+hood_box_front_slot = (box(0.03, 0.01, 0.012) | move(-0.70, -0.225, 1.50)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+hood_box_side_plate = box(0.004, 0.42, 0.30) | move(-0.762, 0.06, 1.41) | mat("panel_white", color=(0.96,0.96,0.96))
+hood_box_screws = (cyl(0.004, 0.004, axis=x, at=[(-0.765, -0.13, 1.28), (-0.765, 0.28, 1.28), (-0.765,-0.13,1.56), (-0.765,0.28,1.56)])) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+hood_box_lip = box(0.42, 0.56, 0.012) | align_z0(1.228) | move(-0.555, 0.05, 0) | mat("seam_gray", color=(0.70,0.70,0.70), roughness=0.4)
+
+# ---------------- left side: electrical cabinet ----------------
+side_cabinet = box(0.17, 0.34, 0.58) | align_z0(0.34) | move(-0.435, -0.13, 0) | bevel(vertical, 0.008)
+  | cut(box(0.004, 0.30, 0.004), at=[(-0.52, -0.13, 0.84), (-0.52, -0.13, 0.38)])
+  | cut(box(0.004, 0.004, 0.46), at=[(-0.52, -0.28, 0.61), (-0.52, 0.02, 0.61)])
+  | mat("enamel_white", color=(0.92,0.92,0.90), roughness=0.45)
+side_cabinet_front_seam = box(0.15, 0.004, 0.004) | move(-0.435, -0.30, 0.66) | mat("seam", color=(0.55,0.55,0.55))
+side_cabinet_vents = box(0.004, 0.003, 0.10, at=[(-0.50 + i*0.012, -0.302, 0.55) for i in range(6)]) | mat("seam", color=(0.55,0.55,0.55))
+side_cabinet_dot = cyl(0.004, 0.004, axis=y) | move(-0.37, -0.302, 0.89) | mat("estop_yellow", color=(0.95,0.80,0.10))
+side_cabinet_top = box(0.20, 0.37, 0.025) | align_z0(0.92) | move(-0.44, -0.13, 0) | bevel(vertical, 0.006) | mat("dark_gray", color=(0.25,0.25,0.27), roughness=0.5)
+side_cabinet_handle = (box(0.008, 0.012, 0.06) | move(-0.524, -0.25, 0.70)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+
+# ---------------- left side: vertical linear column ----------------
+column = box(0.07, 0.07, 0.85) | align_z0(0.945) | move(-0.43, -0.25, 0)
+  | cut(box(0.012, 0.010, 0.80), at=[(-0.465, -0.25, 1.37)])
+  | cut(box(0.010, 0.012, 0.80), at=[(-0.43, -0.215, 1.37)])
+column = (column) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+column_rail = (box(0.035, 0.035, 0.80) | align_z0(0.97) | move(-0.43, -0.30, 0)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+column_cap = (box(0.09, 0.10, 0.03) | align_z0(1.795) | move(-0.43, -0.25, 0) | bevel(vertical, 0.006)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+column_arm = (box(0.14, 0.04, 0.03) | align_z0(1.795) | move(-0.33, -0.25, 0) | bevel(vertical, 0.006)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+column_arm_drop = (box(0.03, 0.04, 0.17) | align_z0(1.62) | move(-0.275, -0.25, 0)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+column_base = (box(0.11, 0.11, 0.03) | align_z0(0.945) | move(-0.43, -0.25, 0)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+carriage = box(0.11, 0.08, 0.20) | align_z0(1.22) | move(-0.43, -0.31, 0) | bevel(vertical, 0.008) | mat("carriage_gray", color=(0.80,0.81,0.83), metallic=0.3, roughness=0.4)
+carriage_label = box(0.08, 0.003, 0.14) | move(-0.43, -0.351, 1.32) | mat("label_blue", color=(0.55,0.65,0.85))
+carriage_label_marks = box(0.012, 0.004, 0.012, at=[(-0.455, -0.353, 1.27 + i*0.03) for i in range(4)]) | add(box(0.012,0.004,0.012, at=[(-0.43, -0.353, 1.285 + i*0.03) for i in range(4)])) | add(box(0.012,0.004,0.012, at=[(-0.405, -0.353, 1.27 + i*0.03) for i in range(4)])) | mat("label_navy", color=(0.12,0.20,0.45))
+carriage_bolts = (cyl(0.004, 0.004, axis=y, at=[(-0.47, -0.352, 1.235), (-0.39, -0.352, 1.235), (-0.47, -0.352, 1.405), (-0.39, -0.352, 1.405)])) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+column_cable = tube([(-0.38, -0.20, 1.80), (-0.36, -0.12, 1.75), (-0.36, -0.10, 1.62)], r=0.008) | mat("cable_black", color=(0.05,0.05,0.05), roughness=0.7)
+
+# ---------------- left side: inlet conveyor / tray ----------------
+inlet_plate = sheet([[(-0.36,-0.34,0.962), (-0.36,-0.12,0.962)], [(-0.70,-0.34,0.948), (-0.70,-0.12,0.948)], [(-1.00,-0.34,0.930), (-1.00,-0.12,0.930)]], t=0.006) | mat("tray_white", color=(0.94,0.94,0.92), roughness=0.35)
+inlet_guide_a = (box(0.64, 0.008, 0.02) | rot(0, 2.0, 0) | move(-0.68, -0.345, 0.955)) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+inlet_guide_b = (box(0.64, 0.008, 0.02) | rot(0, 2.0, 0) | move(-0.68, -0.115, 0.955)) | mat("aluminium", color=(0.62,0.64,0.66), metallic=0.85, roughness=0.35)
+remote_board = (box(0.14, 0.06, 0.012) | bevel(all, 0.004) | rot(0, 3.0, 0) | move(-1.05, -0.36, 1.00)) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+remote_buttons = box(0.012, 0.012, 0.004, at=[(-1.09 + i*0.022, -0.36, 1.008) for i in range(5)]) | mat("btn_gray", color=(0.5,0.5,0.52))
+
+# ---------------- right side: green shelves ----------------
+shelf_top = box(0.46, 0.34, 0.018) | align_z0(0.945) | move(0.60, -0.20, 0) | bevel(vertical, 0.01) | mat("shelf_green", color=(0.35,0.70,0.30), roughness=0.5)
+shelf_top_edge = box(0.46, 0.02, 0.025) | align_z0(0.93) | move(0.60, -0.37, 0) | mat("frame_white", color=(0.88,0.88,0.86), roughness=0.4)
+shelf_low = box(0.42, 0.32, 0.015) | align_z0(0.0) | rot(0, -4, 0) | move(0.58, -0.20, 0.60) | mat("shelf_green", color=(0.35,0.70,0.30), roughness=0.5)
+shelf_rail_a = (box(0.44, 0.012, 0.012) | rot(0,-4,0) | move(0.58, -0.365, 0.595)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+shelf_rail_b = (box(0.44, 0.012, 0.012) | rot(0,-4,0) | move(0.58, -0.035, 0.595)) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+shelf_brackets = (box(0.10, 0.01, 0.01, at=[(0.42, -0.37, 0.93), (0.42, -0.03, 0.93)]) | add(box(0.01,0.01,0.12, at=[(0.47,-0.37,0.87),(0.47,-0.03,0.87)]))) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25)
+shelf_clamps = (box(0.03, 0.03, 0.03, at=[(0.375, -0.37, 0.80), (0.375, -0.37, 0.58), (0.375,-0.03,0.80), (0.375,-0.03,0.58)])) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+shelf_post_feet = (cyl(0.016, 0.015, at=[(0.375, -0.37, 0.065), (0.375, -0.03, 0.065)])) | mat("black_plastic", color=(0.06,0.06,0.07), roughness=0.5)
+shelf_posts = inst(cyl(0.010, 0.86, segs=16) | mat("steel", color=(0.70,0.72,0.74), metallic=0.9, roughness=0.25), at=[(0.375, -0.37, 0.50), (0.375, -0.03, 0.50)], name="post")
+
